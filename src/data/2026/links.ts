@@ -32,8 +32,8 @@ export const SPONSORS_URL = `${TOP_URL}#sponsors`;
 // ページ内の注意事項のセクション（NotesSection.astro）
 export const NOTES_URL = `${TOP_URL}#notes`;
 
-// TODO: タイムテーブルが公開されたら URL を入れる。null の間はボタンを無効にして表示する
-export const TIMETABLE_URL: string | null = null;
+// タイムテーブル（fortee）
+export const TIMETABLE_URL = "https://fortee.jp/fec-tokyo-2026/timetable";
 
 export const ANTI_HARASSMENT_POLICY_URL =
   "https://docs.google.com/document/d/1VsMZeTFTB075L-_schEoZIDYz7bjbRccxmwTbl9aOe8/preview?tab=t.0#heading=h.w297zwrtq7xn";
