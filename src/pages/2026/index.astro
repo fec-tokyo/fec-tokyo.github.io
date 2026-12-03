@@ -8,6 +8,7 @@ import KeyVisualPartsSection from "@/components/2026/KeyVisualPartsSection.astro
 import MessageSection from "@/components/2026/MessageSection.astro";
 import NotesSection from "@/components/2026/NotesSection.astro";
 import OpeningAnimation from "@/components/2026/OpeningAnimation.astro";
+import OrganizersSection from "@/components/2026/OrganizersSection.astro";
 import ProposalsSection from "@/components/2026/ProposalsSection.astro";
 import SponsorsSection from "@/components/2026/SponsorsSection.astro";
 import TicketsSection from "@/components/2026/TicketsSection.astro";
@@ -47,9 +48,10 @@ import Layout from "@/layouts/Layout.astro";
       </div>
       <GuestSpeakersSection />
     </div>
-    {/* スポンサーと注意事項は、Figma と同じく明るい面にまとめて続けて置く */}
+    {/* スポンサー・運営・注意事項は、Figma と同じく明るい面にまとめて続けて置く */}
     <div class="page-bottom">
       <SponsorsSection />
+      <OrganizersSection />
       <NotesSection />
     </div>
   </main>

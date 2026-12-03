@@ -1,0 +1,173 @@
+---
+import { Image } from "astro:assets";
+import ArrowCircleIcon from "@/components/2026/ArrowCircleIcon.astro";
+import type { StaffMember } from "@/data/2026/staff";
+
+/*
+ * スタッフ 1 人分のカード（OrganizersSection.astro）。
+ * 枠の塗りは置く側から --member-card-* で渡す（渡さなければ黒）。
+ * size="small" にすると、モバイルでは文字と余白を詰める（Event Staff のように3列で小さく並べるとき）。
+ */
+type Props = {
+  member: StaffMember;
+  size?: "medium" | "small";
+};
+
+const { member, size = "medium" } = Astro.props;
+const { name, role, url, avatarUrl } = member;
+---
+
+{
+  /* リンクを登録している人はカード全体をリンクにする（別タブで開く）。中身は同じ */
+  url ? (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      class:list={["card", size]}
+    >
+      <span class="frame">
+        {avatarUrl && (
+          <Image
+            src={avatarUrl}
+            alt=""
+            width={480}
+            height={480}
+            class="photo"
+          />
+        )}
+        <span class="text">
+          <span class="name">{name}</span>
+          <span class="role">{role}</span>
+        </span>
+        <ArrowCircleIcon class="arrow" />
+      </span>
+    </a>
+  ) : (
+    <div class:list={["card", size]}>
+      <span class="frame">
+        {avatarUrl && (
+          <Image
+            src={avatarUrl}
+            alt=""
+            width={480}
+            height={480}
+            class="photo"
+          />
+        )}
+        <span class="text">
+          <span class="name">{name}</span>
+          <span class="role">{role}</span>
+        </span>
+      </span>
+    </div>
+  )
+}
+
+<style scoped>
+  .card {
+    display: flex;
+    aspect-ratio: 1;
+    padding: 8px;
+    color: var(--color-white);
+    text-decoration: none;
+    background-color: var(--member-card-color, var(--color-black));
+    background-image: var(--member-card-image, none);
+    background-size: var(--member-card-size, auto);
+    border-radius: 16px;
+  }
+
+  .frame {
+    position: relative;
+    display: flex;
+    flex: 1 0 0;
+    gap: 8px;
+    align-items: flex-end;
+    justify-content: space-between;
+    min-width: 0;
+    padding: 12px 10px;
+    overflow: hidden;
+    border-radius: 12px;
+  }
+
+  .photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /*
+   * Figma の見本は暗い写真だが、実際のアイコンは明るいものも多いので、
+   * 名前の白い文字が読めるように写真の下半分を少しだけ暗くする
+   */
+  .frame::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background-image: linear-gradient(transparent 50%, rgb(0 0 0 / 50%));
+  }
+
+  .text {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    font-family: "Noto Sans JP", sans-serif;
+    line-height: 1;
+  }
+
+  .name {
+    font-size: 18px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .role {
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  /* 丸で囲んだ矢印は Figma に合わせて 28px にし、うっすら白く塗る */
+  .arrow {
+    position: relative;
+    z-index: 1;
+    width: 28px;
+    height: 28px;
+    background-color: rgb(255 255 255 / 8%);
+  }
+
+  @media (hover: hover) {
+    a.card:hover .arrow {
+      color: var(--color-black);
+      background-color: var(--color-white);
+    }
+  }
+
+  /* 小さいカード（モバイルのときだけ）: 枠・余白・文字を詰める */
+  @media (width <= 720px) {
+    .small {
+      padding: 6px;
+    }
+
+    .small .frame {
+      padding: 8px 6px;
+    }
+
+    .small .text {
+      gap: 2px;
+    }
+
+    .small .name {
+      font-size: 12px;
+    }
+
+    .small .role {
+      font-size: 8px;
+    }
+  }
+</style>
