@@ -54,23 +54,14 @@ const groups = [
 </section>
 
 <style scoped>
-  /*
-   * 明るい面はページ側（index.astro の .page-bottom）で敷いている。
-   * ロゴの面は右端を画面の端までつなげるので、1440px より広い画面ではその分（--bleed）だけ右にはみ出させる
-   */
-  .container {
-    --bleed: max(0px, (100vw - var(--width-desktop)) / 2);
-
-    overflow-x: clip;
-  }
-
+  /* 明るい面はページ側（index.astro の .page-bottom）で敷いている */
   .inner {
     display: flex;
     gap: 40px;
     align-items: flex-start;
     justify-content: space-between;
     max-width: var(--width-desktop);
-    padding: 160px 0 0 120px;
+    padding: 160px 120px 0;
     margin-inline: auto;
   }
 
@@ -121,13 +112,11 @@ const groups = [
     --color-panel-base: #f6eedd;
 
     display: flex;
-    flex: 0 1 calc(880px + var(--bleed));
+    flex: 0 1 720px;
     flex-direction: column;
     gap: 40px;
     min-width: 0;
-    padding: 60px calc(80px + var(--bleed)) 80px 80px;
-    margin-top: 60px;
-    margin-right: calc(-1 * var(--bleed));
+    padding: 60px 80px 80px;
     background-color: var(--color-panel-base);
     background-image:
       linear-gradient(
@@ -135,14 +124,13 @@ const groups = [
         color-mix(in srgb, var(--color-panel-base) 60%, transparent)
       ),
       var(--seigaiha-image);
-    border-radius: 40px 0 0 40px;
+    border-radius: 40px;
   }
 
   .group {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    max-width: 720px;
+    gap: 12px;
   }
 
   .groupTitle {
@@ -180,7 +168,7 @@ const groups = [
 
   .image {
     width: 100%;
-    max-width: 560px;
+    max-width: 320px;
     height: 100%;
     max-height: 315px;
     object-fit: contain;
@@ -196,11 +184,11 @@ const groups = [
     word-break: auto-phrase;
   }
 
-  /* タブレット: 見出しの下にロゴの面を置き、面は右端までつなげる */
+  /* タブレット: 見出しの下にロゴの面を置く */
   @media (width <= 1080px) {
     .inner {
       flex-direction: column;
-      padding: 120px 0 0 40px;
+      padding: 120px 40px 0;
     }
 
     .heading {
@@ -210,18 +198,28 @@ const groups = [
     .panel {
       flex-basis: auto;
       align-self: stretch;
-      margin-top: 0;
+      max-width: 880px;
+    }
+
+    .group {
+      gap: 16px;
     }
   }
 
-  /* モバイル: ロゴの箱を縦に積み、余白を詰める */
+  /* モバイル: ロゴの箱を縦に積み、面は右端までつなげる */
   @media (width <= 720px) {
     .inner {
-      padding-left: 20px;
+      padding-inline: 20px 0;
+    }
+
+    .heading {
+      padding-right: 20px;
     }
 
     .panel {
+      max-width: none;
       padding: 40px 20px 80px;
+      border-radius: 40px 0 0 40px;
     }
 
     .list {
