@@ -1,5 +1,166 @@
 ---
-import ComingSoonSection from "@/components/2026/ComingSoonSection.astro";
+import MemberCard from "@/components/2026/MemberCard.astro";
+import { BOARD_MEMBERS, EVENT_STAFF } from "@/data/2026/staff";
 ---
 
-<ComingSoonSection id="organizers" title="Organizers" />
+<section id="organizers" class="container" aria-labelledby="organizers-title">
+  <hgroup class="titleGroup">
+    <h2 id="organizers-title" class="title">Organizers</h2>
+    <p class="subtitle">運営組織・当日スタッフ</p>
+  </hgroup>
+  <section class="group" aria-labelledby="organizers-board-title">
+    <h3 id="organizers-board-title" class="groupTitle">Board Members</h3>
+    <ul class="list board">
+      {
+        BOARD_MEMBERS.map((member) => (
+          <li>
+            <MemberCard member={member} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+  <section class="group" aria-labelledby="organizers-staff-title">
+    <h3 id="organizers-staff-title" class="groupTitle">Event Staff</h3>
+    <ul class="list staff">
+      {
+        EVENT_STAFF.map((member) => (
+          <li>
+            <MemberCard member={member} size="small" />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</section>
+
+<style scoped>
+  /* 明るい面はページ側（index.astro の .page-bottom）で敷いている。上の余白はスポンサーとの間隔 */
+  .container {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    max-width: var(--width-desktop);
+    padding: 120px 120px 0;
+    margin-inline: auto;
+  }
+
+  .titleGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .title {
+    margin: 0;
+    font-family: Montserrat, sans-serif;
+    font-size: 48px;
+    font-weight: inherit;
+  }
+
+  .subtitle {
+    margin: 0;
+    font-family: "Noto Sans JP", sans-serif;
+    font-size: 18px;
+  }
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .groupTitle {
+    margin: 0;
+    font-family: Montserrat, sans-serif;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .list {
+    display: grid;
+    gap: 20px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  /* Board Members は 190px のカードを左から並べる */
+  .board {
+    grid-template-columns: repeat(auto-fill, 190px);
+  }
+
+  .staff {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  /*
+   * Board Members のカードの枠は、赤（七宝柄の面）と藍（藍染の面）を交互にする。
+   * 塗りは styles.css の .background-shippo / .background-aizome と同じ重ね方
+   */
+  .board > li:nth-child(odd) {
+    --member-card-color: var(--color-red);
+    --member-card-image: var(--texture-noise), var(--texture-shippo);
+    --member-card-size: auto, 30px 30px;
+  }
+
+  .board > li:nth-child(even) {
+    --member-card-color: var(--color-aizome);
+    --member-card-image: var(--texture-noise-subtle);
+    --member-card-size: var(--texture-noise-aizome-size);
+  }
+
+  /* タブレット: Board Members は3列、Event Staff は4列 */
+  @media (width <= 1080px) {
+    .container {
+      padding: 80px 40px 0;
+    }
+
+    .board {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .staff {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /*
+   * モバイル: Board Members は2列、Event Staff は3列にして、間隔を詰める。
+   * 2列だと交互に塗ると縦に同じ色が並ぶので、赤・藍・藍・赤…の市松にする
+   */
+  @media (width <= 720px) {
+    .container {
+      padding-inline: 20px;
+    }
+
+    .list {
+      gap: 10px;
+    }
+
+    .board {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .staff {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .board > li:is(:nth-child(4n + 1), :nth-child(4n)) {
+      --member-card-color: var(--color-red);
+      --member-card-image: var(--texture-noise), var(--texture-shippo);
+      --member-card-size: auto, 30px 30px;
+    }
+
+    .board > li:is(:nth-child(4n + 2), :nth-child(4n + 3)) {
+      --member-card-color: var(--color-aizome);
+      --member-card-image: var(--texture-noise-subtle);
+      --member-card-size: var(--texture-noise-aizome-size);
+    }
+  }
+</style>

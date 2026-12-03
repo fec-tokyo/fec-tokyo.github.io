@@ -18,6 +18,8 @@ export default defineConfig({
 	image: {
 		responsiveStyles: true,
 		layout: "constrained",
+		// スタッフのアイコン（fortee に登録した画像）をビルド時に取ってきて最適化する
+		remotePatterns: [{ protocol: "https", hostname: "fortee.jp", pathname: "/files/fec-tokyo-2026/**" }],
 	},
 	redirects: {
 		"/tokushoho": "https://fec.or.jp/tokushoho/tokyo/2026/",
