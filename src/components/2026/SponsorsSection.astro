@@ -202,20 +202,14 @@ const groups = [
     }
   }
 
-  /* モバイル: ロゴの箱を縦に積み、面は右端までつなげる */
+  /* モバイル: 左右の余白を 20px にして、ロゴの箱を縦に積む */
   @media (width <= 720px) {
     .inner {
-      padding-inline: 20px 0;
-    }
-
-    .heading {
-      padding-right: 20px;
+      padding-inline: 20px;
     }
 
     .panel {
-      max-width: none;
       padding: 40px 20px 80px;
-      border-radius: 40px 0 0 40px;
     }
 
     .list {
