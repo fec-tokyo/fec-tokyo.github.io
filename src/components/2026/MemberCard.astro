@@ -68,7 +68,7 @@ const { name, role, url, avatarUrl } = member;
   .card {
     display: flex;
     aspect-ratio: 1;
-    padding: 8px;
+    padding: 2px;
     color: var(--color-white);
     text-decoration: none;
     background-color: var(--member-card-color, var(--color-black));
@@ -87,7 +87,7 @@ const { name, role, url, avatarUrl } = member;
     min-width: 0;
     padding: 12px 10px;
     overflow: hidden;
-    border-radius: 12px;
+    border-radius: 14px;
   }
 
   .photo {
@@ -148,12 +148,8 @@ const { name, role, url, avatarUrl } = member;
     }
   }
 
-  /* 小さいカード（モバイルのときだけ）: 枠・余白・文字を詰める */
+  /* 小さいカード（モバイルのときだけ）: 余白と文字を詰める */
   @media (width <= 720px) {
-    .small {
-      padding: 6px;
-    }
-
     .small .frame {
       padding: 8px 6px;
     }
