@@ -89,7 +89,7 @@ import { BOARD_MEMBERS, EVENT_STAFF } from "@/data/2026/staff";
     list-style: none;
   }
 
-  /* デスクトップの Board Members は5列で横幅いっぱいに並べ、枠は黒（カードの既定）のまま */
+  /* デスクトップの Board Members は5列で横幅いっぱいに並べる */
   .board {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 20px;
@@ -101,10 +101,22 @@ import { BOARD_MEMBERS, EVENT_STAFF } from "@/data/2026/staff";
   }
 
   /*
-   * タブレット: Board Members は3列、Event Staff は4列。
    * Board Members のカードの枠は、赤（七宝柄の面）と藍（藍染の面）を交互にする。
    * 塗りは styles.css の .background-shippo / .background-aizome と同じ重ね方
    */
+  .board > li:nth-child(odd) {
+    --member-card-color: var(--color-red);
+    --member-card-image: var(--texture-noise), var(--texture-shippo);
+    --member-card-size: auto, 30px 30px;
+  }
+
+  .board > li:nth-child(even) {
+    --member-card-color: var(--color-aizome);
+    --member-card-image: var(--texture-noise-subtle);
+    --member-card-size: var(--texture-noise-aizome-size);
+  }
+
+  /* タブレット: Board Members は3列、Event Staff は4列 */
   @media (width <= 1080px) {
     .container {
       padding: 80px 40px 0;
@@ -116,18 +128,6 @@ import { BOARD_MEMBERS, EVENT_STAFF } from "@/data/2026/staff";
 
     .staff {
       grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .board > li:nth-child(odd) {
-      --member-card-color: var(--color-red);
-      --member-card-image: var(--texture-noise), var(--texture-shippo);
-      --member-card-size: auto, 30px 30px;
-    }
-
-    .board > li:nth-child(even) {
-      --member-card-color: var(--color-aizome);
-      --member-card-image: var(--texture-noise-subtle);
-      --member-card-size: var(--texture-noise-aizome-size);
     }
   }
 
