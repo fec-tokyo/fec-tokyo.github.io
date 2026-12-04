@@ -84,19 +84,20 @@ import { BOARD_MEMBERS, EVENT_STAFF } from "@/data/2026/staff";
 
   .list {
     display: grid;
-    gap: 20px;
     padding: 0;
     margin: 0;
     list-style: none;
   }
 
-  /* Board Members は 190px のカードを左から並べる */
+  /* デスクトップの Board Members は5列で横幅いっぱいに並べる */
   .board {
-    grid-template-columns: repeat(auto-fill, 190px);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 20px;
   }
 
   .staff {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
   }
 
   /*
@@ -131,7 +132,7 @@ import { BOARD_MEMBERS, EVENT_STAFF } from "@/data/2026/staff";
   }
 
   /*
-   * モバイル: Board Members は2列、Event Staff は3列にして、間隔を詰める。
+   * モバイル: Board Members は2列にして間隔を詰め、Event Staff は3列にする。
    * 2列だと交互に塗ると縦に同じ色が並ぶので、赤・藍・藍・赤…の市松にする
    */
   @media (width <= 720px) {
@@ -139,12 +140,9 @@ import { BOARD_MEMBERS, EVENT_STAFF } from "@/data/2026/staff";
       padding-inline: 20px;
     }
 
-    .list {
-      gap: 10px;
-    }
-
     .board {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
 
     .staff {
