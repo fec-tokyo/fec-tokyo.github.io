@@ -1,16 +1,48 @@
 ---
+/*
+ * スタッフ一覧。HTML にはビルド時に fortee の API から取った一覧を描画しておき（staff.ts）、
+ * ページを開いたらブラウザでも同じ API を叩いて、ビルド時と違っていれば一覧を差し替える。
+ * fortee でスタッフを追加・変更すれば、サイトをビルドし直さなくても反映される。
+ * - API は Access-Control-Allow-Origin: * なので、ブラウザから直接取得できる
+ * - 取得に失敗したときは、ビルド時の一覧をそのまま出しておく
+ * - ブラウザで作るカードは <template> の MemberCard を複製して中身を入れ替える。
+ *   MemberCard の scoped style の属性が付いたまま使えるので、見た目はビルド時のカードと同じになる
+ */
 import MemberCard from "@/components/2026/MemberCard.astro";
-import { BOARD_MEMBERS, EVENT_STAFF } from "@/data/2026/staff";
+import {
+  BOARD_MEMBERS,
+  EVENT_STAFF,
+  type StaffMember,
+} from "@/data/2026/staff";
+
+// 差し替えが要るかどうかを比べるための、ビルド時の一覧
+const signature = JSON.stringify([BOARD_MEMBERS, EVENT_STAFF]);
+
+// 雛形のカード。リンクと写真がある形で作っておき、ない人の分はブラウザで取り除く
+const templateMember: StaffMember = {
+  id: "",
+  name: "",
+  role: "",
+  url: "https://fortee.jp/fec-tokyo-2026",
+  avatarUrl:
+    [...BOARD_MEMBERS, ...EVENT_STAFF].find(({ avatarUrl }) => avatarUrl)
+      ?.avatarUrl ?? null,
+};
 ---
 
-<section id="organizers" class="container" aria-labelledby="organizers-title">
+<section
+  id="organizers"
+  class="container"
+  aria-labelledby="organizers-title"
+  data-staff-signature={signature}
+>
   <hgroup class="titleGroup">
     <h2 id="organizers-title" class="title">Organizers</h2>
     <p class="subtitle">運営組織・当日スタッフ</p>
   </hgroup>
   <section class="group" aria-labelledby="organizers-board-title">
     <h3 id="organizers-board-title" class="groupTitle">Board Members</h3>
-    <ul class="list board">
+    <ul class="list board" data-staff-list="board">
       {
         BOARD_MEMBERS.map((member) => (
           <li>
@@ -22,7 +54,7 @@ import { BOARD_MEMBERS, EVENT_STAFF } from "@/data/2026/staff";
   </section>
   <section class="group" aria-labelledby="organizers-staff-title">
     <h3 id="organizers-staff-title" class="groupTitle">Event Staff</h3>
-    <ul class="list staff">
+    <ul class="list staff" data-staff-list="staff">
       {
         EVENT_STAFF.map((member) => (
           <li>
@@ -32,7 +64,114 @@ import { BOARD_MEMBERS, EVENT_STAFF } from "@/data/2026/staff";
       }
     </ul>
   </section>
+  <template data-staff-card-template>
+    <li>
+      <MemberCard member={templateMember} />
+    </li>
+  </template>
 </section>
+
+<script>
+  import {
+    fetchStaff,
+    type Staff,
+    type StaffMember,
+  } from "@/data/2026/staffApi";
+
+  type Size = "medium" | "small";
+
+  const renderCard = (
+    template: HTMLTemplateElement,
+    member: StaffMember,
+    size: Size,
+  ): Element | undefined => {
+    const item = template.content.firstElementChild?.cloneNode(true);
+    if (!(item instanceof Element)) return undefined;
+    const card = item.querySelector(".card");
+    if (!card) return undefined;
+
+    card.classList.remove("medium");
+    card.classList.add(size);
+    const name = card.querySelector(".name");
+    const role = card.querySelector(".role");
+    if (name) name.textContent = member.name;
+    if (role) role.textContent = member.role;
+
+    // 写真: ビルド時に最適化した雛形の画像の代わりに、fortee の画像をそのまま出す
+    const photo = card.querySelector("img");
+    if (photo && member.avatarUrl) {
+      photo.removeAttribute("srcset");
+      photo.removeAttribute("sizes");
+      photo.src = member.avatarUrl;
+    } else {
+      photo?.remove();
+    }
+
+    if (member.url) {
+      card.setAttribute("href", member.url);
+      return item;
+    }
+
+    // リンクがない人は、MemberCard と同じく a ではなく div にして矢印を出さない
+    const div = document.createElement("div");
+    for (const { name, value } of card.attributes) {
+      if (!["href", "target", "rel"].includes(name)) {
+        div.setAttribute(name, value);
+      }
+    }
+    div.append(...card.childNodes);
+    div.querySelector(".arrow")?.remove();
+    card.replaceWith(div);
+    return item;
+  };
+
+  const renderList = (
+    list: HTMLElement | null,
+    template: HTMLTemplateElement,
+    members: StaffMember[],
+    size: Size,
+  ) => {
+    list?.replaceChildren(
+      ...members.flatMap((member) => renderCard(template, member, size) ?? []),
+    );
+  };
+
+  const init = async () => {
+    const section = document.querySelector<HTMLElement>("#organizers");
+    const template = section?.querySelector<HTMLTemplateElement>(
+      "[data-staff-card-template]",
+    );
+    if (!section || !template) return;
+
+    let staff: Staff;
+    try {
+      staff = await fetchStaff();
+    } catch (error) {
+      // ビルド時の一覧が出ているので、そのままにしておく
+      console.error(error);
+      return;
+    }
+
+    const signature = JSON.stringify([staff.boardMembers, staff.eventStaff]);
+    if (signature === section.dataset.staffSignature) return;
+
+    renderList(
+      section.querySelector("[data-staff-list=board]"),
+      template,
+      staff.boardMembers,
+      "medium",
+    );
+    renderList(
+      section.querySelector("[data-staff-list=staff]"),
+      template,
+      staff.eventStaff,
+      "small",
+    );
+    section.dataset.staffSignature = signature;
+  };
+
+  init();
+</script>
 
 <style scoped>
   /* 明るい面はページ側（index.astro の .page-bottom）で敷いている。上の余白はスポンサーとの間隔 */
